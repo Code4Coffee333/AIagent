@@ -131,7 +131,10 @@ class GroqAgent:
         system_text = (
             self.system_prompt.strip()
             if self.system_prompt and self.system_prompt.strip()
-            else build_system_prompt(self.registry.list_names())
+            else build_system_prompt(
+                self.registry.list_names(),
+                mode=getattr(self.settings, "system_prompt_mode", "balanced"),
+            )
         )
 
         messages: List[Dict[str, Any]] = [{"role": "system", "content": system_text}]

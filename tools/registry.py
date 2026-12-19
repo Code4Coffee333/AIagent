@@ -10,7 +10,11 @@ from typing import Any, Callable, Dict, List
 from config import Settings
 from tools.calculator import calculate
 from tools.datetime_tool import get_current_datetime
+from tools.json_tool import json_helper
+from tools.notes_tool import manage_notes
 from tools.python_sandbox import run_python
+from tools.text_tool import text_tool
+from tools.unit_converter import convert_units
 from tools.web_search import web_search
 from tools.wikipedia_tool import wikipedia_summary
 
@@ -220,6 +224,111 @@ def build_default_registry(settings: Settings) -> ToolRegistry:
                     "required": ["code"],
                 },
                 func=_run_python_bound,
+            )
+        )
+
+    if settings.enable_unit_converter:
+        registry.register(
+            ToolSpec(
+                name="convert_units",
+                description=(
+                    "Convert numeric values between common units of length, mass, "
+                    "volume, speed, time, data storage, and temperature."
+                ),
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "value": {"type": "number", "description": "Numeric value to convert."},
+                        "from_unit": {"type": "string", "description": "Source unit, e.g. 'km', 'lb', 'C', 'GB'."},
+                        "to_unit": {"type": "string", "description": "Target unit, e.g. 'mi', 'kg', 'F', 'MB'."},
+                    },
+                    "required": ["value", "from_unit", "to_unit"],
+                },
+                func=convert_units,
+            )
+        )
+
+    if settings.enable_notes:
+        registry.register(
+            ToolSpec(
+                name="manage_notes",
+                description="Save, list, search, or delete persistent local notes.",
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": ["save", "list", "search", "delete"],
+                            "description": "Operation to perform.",
+                        },
+                        "title": {"type": "string", "description": "Note title (for save/delete)."},
+                        "content": {"type": "string", "description": "Note body (for save)."},
+                        "query": {"type": "string", "description": "Search term (for search)."},
+                    },
+                    "required": ["action"],
+                },
+                func=manage_notes,
+            )
+        )
+
+    if settings.enable_json_tool:
+        registry.register(
+            ToolSpec(
+                name="json_helper",
+                description="Validate, format, minify, or extract a dot-path value from JSON text.",
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "raw_json": {"type": "string", "description": "Raw JSON string."},
+                        "action": {
+                            "type": "string",
+                            "enum": ["validate", "format", "minify", "extract"],
+                            "default": "format",
+                        },
+                        "path": {
+                            "type": "string",
+                            "description": "Dot-separated path for extract, e.g. 'user.name' or 'items.0.id'.",
+                        },
+                    },
+                    "required": ["raw_json"],
+                },
+                func=json_helper,
+            )
+        )
+
+    if settings.enable_text_tool:
+        registry.register(
+            ToolSpec(
+                name="text_tool",
+                description=(
+                    "Analyze text statistics or transform text (upper, lower, title, "
+                    "sort_lines, dedupe_lines, extract_regex)."
+                ),
+                parameters={
+                    "type": "object",
+                    "properties": {
+                        "text": {"type": "string", "description": "Input text."},
+                        "action": {
+                            "type": "string",
+                            "enum": [
+                                "stats",
+                                "upper",
+                                "lower",
+                                "title",
+                                "sort_lines",
+                                "dedupe_lines",
+                                "extract_regex",
+                            ],
+                            "default": "stats",
+                        },
+                        "pattern": {
+                            "type": "string",
+                            "description": "Regex pattern (required for extract_regex).",
+                        },
+                    },
+                    "required": ["text"],
+                },
+                func=text_tool,
             )
         )
 

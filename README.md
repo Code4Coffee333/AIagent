@@ -11,6 +11,12 @@ A modular, tool-calling AI agent powered by **Groq** and **Streamlit**.
   - `web_search` — Live web search using DuckDuckGo (`ddgs`).
   - `wikipedia_summary` — Concise encyclopedic summaries and URLs from Wikipedia.
   - `run_python` — Restricted Python snippet runner in an isolated subprocess with a timeout and safe standard library allowlist.
+  - `convert_units` — Offline unit converter for length, mass, volume, speed, time, data storage, and temperature.
+  - `manage_notes` — Persistent local notes (`save`, `list`, `search`, `delete`) stored in `data/notes.json`.
+  - `json_helper` — JSON validator, formatter, minifier, and dot-path extractor.
+  - `text_tool` — Text statistics, case transforms, line sorting/deduplication, and regex extraction.
+- **Conversation Memory & Export**: Save, reload, and delete local chats in `data/conversations/`, and export as JSON or Markdown.
+- **Persona Modes**: Switch between `balanced`, `concise`, `coder`, and `researcher` system prompt styles via `.env` or the sidebar.
 - **Environment Configuration**: Managed cleanly via `.env` and `config.py` (with `.env.example` template and `.gitignore` protection).
 - **Interactive Streamlit UI**: Model switcher, temperature/max tokens/iteration sliders, per-tool toggles, live tool execution status, collapsible tool call logs, API key session override, and JSON chat export.
 

@@ -70,9 +70,14 @@ class Settings:
     enable_calculator: bool = True
     enable_datetime: bool = True
     enable_python_sandbox: bool = True
+    enable_unit_converter: bool = True
+    enable_notes: bool = True
+    enable_json_tool: bool = True
+    enable_text_tool: bool = True
 
     python_sandbox_timeout: int = 5
     web_search_max_results: int = 5
+    system_prompt_mode: str = "balanced"
 
     @property
     def has_valid_api_key(self) -> bool:
@@ -92,6 +97,14 @@ class Settings:
             names.append("wikipedia_summary")
         if self.enable_python_sandbox:
             names.append("run_python")
+        if self.enable_unit_converter:
+            names.append("convert_units")
+        if self.enable_notes:
+            names.append("manage_notes")
+        if self.enable_json_tool:
+            names.append("json_helper")
+        if self.enable_text_tool:
+            names.append("text_tool")
         return names
 
 
@@ -114,7 +127,12 @@ def load_settings(override: bool = False) -> Settings:
         enable_calculator=_parse_bool(os.getenv("ENABLE_CALCULATOR", "true"), True),
         enable_datetime=_parse_bool(os.getenv("ENABLE_DATETIME", "true"), True),
         enable_python_sandbox=_parse_bool(os.getenv("ENABLE_PYTHON_SANDBOX", "true"), True),
+        enable_unit_converter=_parse_bool(os.getenv("ENABLE_UNIT_CONVERTER", "true"), True),
+        enable_notes=_parse_bool(os.getenv("ENABLE_NOTES", "true"), True),
+        enable_json_tool=_parse_bool(os.getenv("ENABLE_JSON_TOOL", "true"), True),
+        enable_text_tool=_parse_bool(os.getenv("ENABLE_TEXT_TOOL", "true"), True),
         python_sandbox_timeout=_parse_int(os.getenv("PYTHON_SANDBOX_TIMEOUT", "5"), 5, 1, 30),
         web_search_max_results=_parse_int(os.getenv("WEB_SEARCH_MAX_RESULTS", "5"), 5, 1, 15),
+        system_prompt_mode=os.getenv("SYSTEM_PROMPT_MODE", "balanced").strip().lower() or "balanced",
     )
 
