@@ -18,6 +18,9 @@ ENV/
 .env.*.local
 .streamlit/secrets.toml
 
+# Local agent data (notes, saved chats)
+data/
+
 # Logs / OS files
 *.log
 .DS_Store
