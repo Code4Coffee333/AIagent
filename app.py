@@ -10,6 +10,14 @@ from typing import Any, Dict, List
 import streamlit as st
 
 from agent.core import AgentStep, GroqAgent
+from agent.exporter import export_as_json, export_as_markdown
+from agent.memory import (
+    delete_conversation,
+    list_conversations,
+    load_conversation,
+    save_conversation,
+)
+from agent.prompts import PROMPT_MODES
 from config import AVAILABLE_MODELS, ENV_FILE, Settings, load_settings
 
 
@@ -118,6 +126,14 @@ def _build_sidebar(base_settings: Settings) -> Settings:
             value=int(base_settings.max_agent_iterations),
             step=1,
         )
+        mode_keys = list(PROMPT_MODES.keys())
+        default_mode = base_settings.system_prompt_mode if base_settings.system_prompt_mode in mode_keys else "balanced"
+        selected_mode = st.selectbox(
+            "Persona Mode",
+            options=mode_keys,
+            index=mode_keys.index(default_mode),
+            format_func=lambda m: f"{m.capitalize()} — {PROMPT_MODES[m].split(' — ')[-1]}",
+        )
 
         st.divider()
         st.subheader("Tools")
@@ -130,29 +146,56 @@ def _build_sidebar(base_settings: Settings) -> Settings:
             value=base_settings.enable_python_sandbox,
             help="Runs short restricted Python snippets with a timeout.",
         )
+        enable_unit_converter = st.toggle("Unit Converter", value=base_settings.enable_unit_converter)
+        enable_notes = st.toggle("Local Notes", value=base_settings.enable_notes)
+        enable_json_tool = st.toggle("JSON Helper", value=base_settings.enable_json_tool)
+        enable_text_tool = st.toggle("Text Analyzer", value=base_settings.enable_text_tool)
 
         st.divider()
         st.subheader("Conversation")
+        save_name = st.text_input("Save chat as", placeholder="my-research-session")
         col1, col2 = st.columns(2)
         with col1:
+            if st.button("Save Chat", disabled=not st.session_state.messages):
+                label = save_name.strip() or f"chat-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+                save_conversation(label, st.session_state.messages, model=selected_model)
+                st.success(f"Saved as `{label}`")
+        with col2:
             if st.button("Clear Chat"):
                 st.session_state.messages = []
                 st.session_state.pending_prompt = None
                 st.rerun()
-        with col2:
-            export_payload = json.dumps(
-                {
-                    "exported_at": datetime.now().isoformat(),
-                    "model": selected_model,
-                    "messages": st.session_state.messages,
-                },
-                indent=2,
-            )
+
+        saved_chats = list_conversations()
+        if saved_chats:
+            chosen = st.selectbox("Saved chats", options=saved_chats, key="saved_chat_select")
+            lcol, dcol = st.columns(2)
+            with lcol:
+                if st.button("Load"):
+                    payload = load_conversation(chosen)
+                    if payload and isinstance(payload.get("messages"), list):
+                        st.session_state.messages = payload["messages"]
+                        st.rerun()
+            with dcol:
+                if st.button("Delete"):
+                    delete_conversation(chosen)
+                    st.rerun()
+
+        ecol1, ecol2 = st.columns(2)
+        with ecol1:
             st.download_button(
                 "Export JSON",
-                data=export_payload,
+                data=export_as_json(st.session_state.messages, model=selected_model),
                 file_name="groq_agent_chat.json",
                 mime="application/json",
+                disabled=not st.session_state.messages,
+            )
+        with ecol2:
+            st.download_button(
+                "Export MD",
+                data=export_as_markdown(st.session_state.messages, model=selected_model),
+                file_name="groq_agent_chat.md",
+                mime="text/markdown",
                 disabled=not st.session_state.messages,
             )
 
@@ -168,6 +211,11 @@ def _build_sidebar(base_settings: Settings) -> Settings:
             enable_web_search=bool(enable_web_search),
             enable_wikipedia=bool(enable_wikipedia),
             enable_python_sandbox=bool(enable_python_sandbox),
+            enable_unit_converter=bool(enable_unit_converter),
+            enable_notes=bool(enable_notes),
+            enable_json_tool=bool(enable_json_tool),
+            enable_text_tool=bool(enable_text_tool),
+            system_prompt_mode=selected_mode,
         )
 
 
