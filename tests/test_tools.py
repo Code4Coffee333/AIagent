@@ -80,6 +80,10 @@ class TestConfigAndRegistry:
             enable_web_search=False,
             enable_wikipedia=False,
             enable_python_sandbox=True,
+            enable_unit_converter=False,
+            enable_notes=False,
+            enable_json_tool=False,
+            enable_text_tool=False,
         )
         registry = build_default_registry(settings)
         assert registry.list_names() == ["calculator", "run_python"]
@@ -162,6 +166,10 @@ class TestGroqAgent:
             enable_web_search=False,
             enable_wikipedia=False,
             enable_python_sandbox=False,
+            enable_unit_converter=False,
+            enable_notes=False,
+            enable_json_tool=False,
+            enable_text_tool=False,
         )
         agent = GroqAgent(settings=settings, client=fake_client)
         response = agent.run("Say hi")
